@@ -1,0 +1,58 @@
+services:
+  mcp:
+    build: .
+    ports:
+      - "8000:8000"
+
+    # -------------------------------------------------------------------------
+    # Environment
+    # -------------------------------------------------------------------------
+    # API_KEY is required in production. The server starts in unauthenticated
+    # dev mode when the variable is absent, and logs a loud warning for every
+    # request. Set a strong random value here or via a secrets manager before
+    # any internet-facing deployment.
+    #
+    # Generate a suitable value with:
+    #   python -c "import secrets; print(secrets.token_urlsafe(32))"
+    # -------------------------------------------------------------------------
+    environment:
+      PORT: "8000"
+      # Uncomment and set before deploying to production:
+      API_KEY: "${API_KEY}"
+
+    # Uncomment to load secrets from a local .env file (git-ignored).
+    # Never commit the .env file to version control.
+    env_file:
+      - .env
+
+    restart: unless-stopped
+
+    # -------------------------------------------------------------------------
+    # Health check (Compose-level)
+    # -------------------------------------------------------------------------
+    # curl is used instead of `python -c "import urllib.request; ..."` because
+    # spawning a Python interpreter for each check adds ~50-80 ms of overhead
+    # and unnecessarily loads the runtime. curl is installed in the image.
+    # -------------------------------------------------------------------------
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+    # -------------------------------------------------------------------------
+    # Resource limits
+    # -------------------------------------------------------------------------
+    # Prevents a runaway data-processing tool from exhausting host resources
+    # (OOM kill, CPU starvation for other containers). Tune these values to
+    # match the expected workload profile of your heaviest tool.
+    # -------------------------------------------------------------------------
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 512M
+        reservations:
+          cpus: "0.25"
+          memory: 128M

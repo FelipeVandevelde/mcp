@@ -1,0 +1,75 @@
+# ---------------------------------------------------------------------------
+# .dockerignore
+# ---------------------------------------------------------------------------
+# Keeps the Docker build context small and prevents secrets, caches, and
+# development-only files from leaking into the image.
+#
+# This file MUST be named exactly ".dockerignore" (dot prefix) to be
+# recognised by the Docker daemon.
+# ---------------------------------------------------------------------------
+
+# Python bytecode and caches
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Package / distribution artefacts
+*.egg-info/
+dist/
+build/
+*.whl
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Secrets — never bake into the image
+.env
+.env.*
+*.pem
+*.key
+*.crt
+
+# Version control
+.git/
+.gitignore
+.gitattributes
+
+# Development / tooling configuration
+.editorconfig
+.pre-commit-config.yaml
+pyproject.toml
+setup.cfg
+Makefile
+
+# Documentation (not needed at runtime)
+*.md
+docs/
+LICENSE
+
+# Compose files are runtime-only; not needed inside the image
+docker-compose.yml
+docker-compose.*.yml
+.dockerignore
+
+# Tests
+tests/
+test_*.py
+
+# Logs
+logs/
+*.log
+
+# IDE directories
+.idea/
+.vscode/
+*.iml
+
+# OS artefacts
+.DS_Store
+Thumbs.db
+Desktop.ini
